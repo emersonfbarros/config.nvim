@@ -5,16 +5,34 @@ local M = {}
 
 pack.add({
   { src = pack.gh 'rafamadriz/friendly-snippets' },
-  { src = pack.gh 'L3MON4D3/LuaSnip', version = vim.version.range '2.*' },
   { src = pack.gh 'saghen/blink.cmp', version = vim.version.range '1.*' },
 }, { lazy = true })
 
-M.load = pack.loader({ 'friendly-snippets', 'LuaSnip', 'blink.cmp' }, function()
-  require('luasnip').setup {
-    history = true,
-    delete_check_events = 'TextChanged',
+M.load = pack.loader({ 'friendly-snippets', 'blink.cmp' }, function()
+  local latex_patterns = { 'latex/**/*.json', '**/latex.json' }
+  local lang_patterns = {
+    tex = latex_patterns,
+    plaintex = latex_patterns,
+    markdown_inline = { 'markdown.json' },
+    javascript = { 'javascript/javascript.json', 'javascript/jsdoc.json' },
+    javascriptreact = { 'javascript/javascript.json', 'javascript/jsdoc.json', 'javascript/react.json' },
+    typescript = { 'javascript/javascript.json', 'javascript/typescript.json', 'javascript/tsdoc.json' },
+    typescriptreact = { 'javascript/javascript.json', 'javascript/typescript.json', 'javascript/tsdoc.json', 'javascript/react-ts.json' },
   }
-  require('luasnip.loaders.from_vscode').lazy_load()
+
+  local snippets = require 'mini.snippets'
+  snippets.setup {
+    snippets = {
+      snippets.gen_loader.from_lang { lang_patterns = lang_patterns },
+    },
+    mappings = {
+      -- blink.cmp owns expansion and <Tab>/<S-Tab> jumping; leave <C-h> free for backspace
+      expand = '',
+      jump_next = '',
+      jump_prev = '',
+      stop = '<C-c>',
+    },
+  }
 
   ---@module 'blink.cmp'
   ---@type blink.cmp.Config
@@ -73,7 +91,7 @@ M.load = pack.loader({ 'friendly-snippets', 'LuaSnip', 'blink.cmp' }, function()
         },
       },
     },
-    snippets = { preset = 'luasnip' },
+    snippets = { preset = 'mini_snippets' },
     fuzzy = { implementation = 'prefer_rust_with_warning' },
     signature = {
       enabled = true,
@@ -84,7 +102,7 @@ M.load = pack.loader({ 'friendly-snippets', 'LuaSnip', 'blink.cmp' }, function()
   }
 end)
 
---- Return blink.cmp LSP capabilities without forcing full LuaSnip/completion setup
+--- Return blink.cmp LSP capabilities without forcing full completion/snippet setup
 --- before InsertEnter.
 ---@param capabilities? lsp.ClientCapabilities
 ---@return lsp.ClientCapabilities
