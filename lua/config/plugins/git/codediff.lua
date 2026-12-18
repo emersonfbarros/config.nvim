@@ -1,183 +1,169 @@
-return {
-  'esmuellert/codediff.nvim',
-  cmd = 'CodeDiff',
-  -- opts = {
-  --   explorer = { untracked = 'no' },
-  -- },
-  opts = {
-    -- Highlight configuration
+local lazyload = require 'config.lazyload'
+local pack = require 'config.pack'
+
+local M = {}
+
+pack.add({ pack.gh 'esmuellert/codediff.nvim' }, { lazy = true })
+
+M.load = pack.loader('codediff.nvim', function()
+  require('codediff').setup {
     highlights = {
-      -- Line-level: accepts highlight group names or hex colors (e.g., "#2ea043")
-      line_insert = 'DiffAdd', -- Line-level insertions
-      line_delete = 'DiffDelete', -- Line-level deletions
-
-      -- Character-level: accepts highlight group names or hex colors
-      -- If specified, these override char_brightness calculation
-      char_insert = nil, -- Character-level insertions (nil = auto-derive)
-      char_delete = nil, -- Character-level deletions (nil = auto-derive)
-
-      -- Brightness multiplier (only used when char_insert/char_delete are nil)
-      -- nil = auto-detect based on background (1.4 for dark, 0.92 for light)
-      char_brightness = nil, -- Auto-adjust based on your colorscheme
-
-      -- Conflict sign highlights (for merge conflict views)
-      -- Accepts highlight group names or hex colors (e.g., "#f0883e")
-      -- nil = use default fallback chain
-      conflict_sign = nil, -- Unresolved: DiagnosticSignWarn -> #f0883e
-      conflict_sign_resolved = nil, -- Resolved: Comment -> #6e7681
-      conflict_sign_accepted = nil, -- Accepted: GitSignsAdd -> DiagnosticSignOk -> #3fb950
-      conflict_sign_rejected = nil, -- Rejected: GitSignsDelete -> DiagnosticSignError -> #f85149
+      line_insert = 'DiffAdd',
+      line_delete = 'DiffDelete',
+      char_insert = nil,
+      char_delete = nil,
+      char_brightness = nil,
+      conflict_sign = nil,
+      conflict_sign_resolved = nil,
+      conflict_sign_accepted = nil,
+      conflict_sign_rejected = nil,
     },
-
-    -- Diff view behavior
     diff = {
-      layout = 'side-by-side', -- Diff layout: "side-by-side" (two panes) or "inline" (single pane with virtual lines)
-      filler_text = '╱', -- Repeated filler pattern; use "" for blank alignment rows
-      disable_inlay_hints = true, -- Disable inlay hints in diff windows for cleaner view
-      max_computation_time_ms = 5000, -- Maximum time for diff computation (VSCode default)
-      ignore_trim_whitespace = false, -- Ignore leading/trailing whitespace changes (like diffopt+=iwhite)
-      hide_merge_artifacts = false, -- Hide merge tool temp files (*.orig, *.BACKUP.*, *.BASE.*, *.LOCAL.*, *.REMOTE.*)
-      original_position = 'left', -- Position of original (old) content: "left" or "right"
-      conflict_ours_position = 'right', -- Position of ours (:2) in conflict view: "left" or "right"
-      conflict_result_position = 'bottom', -- "bottom" (default): result below diff panes or "center": result between diff panes (three columns)
-      conflict_result_height = 30, -- Height of result pane in bottom layout (% of total height)
-      conflict_result_width_ratio = { 1, 1, 1 }, -- Width ratio for center layout panes {left, center, right} (e.g., {1, 2, 1} for wider result)
-      cycle_next_hunk = true, -- Wrap around when navigating hunks (]c/[c): false to stop at first/last
-      cycle_next_file = true, -- Wrap around when navigating files (]f/[f): false to stop at first/last
-      cycle_hunks_across_files = false, -- ]c/[c at file boundary hops to first/last hunk of next/prev file (explorer/history)
-      jump_to_first_change = true, -- Auto-scroll to first change when opening a diff: false to stay at same line
-      highlight_added_deleted_files = false, -- Tint full contents of added, untracked, and deleted files
-      highlight_priority = 100, -- Priority for line-level diff highlights (increase to override LSP highlights)
-      compute_moves = false, -- Detect moved code blocks (opt-in, matches VSCode experimental.showMoves)
-      compact_context_lines = 3, -- Number of context lines around hunks in compact mode
-      compact_sync_folds = true, -- Sync fold open/close across panes (mirrors Vim diff mode behavior)
-      compact = false, -- Open diffs in compact mode by default (fold unchanged regions; toggle with gc)
+      layout = 'side-by-side',
+      filler_text = '╱',
+      disable_inlay_hints = true,
+      max_computation_time_ms = 5000,
+      ignore_trim_whitespace = false,
+      hide_merge_artifacts = false,
+      original_position = 'left',
+      conflict_ours_position = 'right',
+      conflict_result_position = 'bottom',
+      conflict_result_height = 30,
+      conflict_result_width_ratio = { 1, 1, 1 },
+      cycle_next_hunk = true,
+      cycle_next_file = true,
+      cycle_hunks_across_files = false,
+      jump_to_first_change = true,
+      highlight_added_deleted_files = false,
+      highlight_priority = 100,
+      compute_moves = false,
+      compact_context_lines = 3,
+      compact_sync_folds = true,
+      compact = false,
     },
-
-    -- Explorer panel configuration
     explorer = {
-      position = 'left', -- "left" or "bottom"
-      hidden = false, -- Initial visibility state
-      width = 40, -- Width when position is "left" (columns)
-      height = 15, -- Height when position is "bottom" (lines)
-      auto_refresh = true, -- Auto-refresh file list on focus / git index changes (set false to avoid lag in huge repos; R still refreshes manually)
-      indent_markers = true, -- Show indent markers in tree view (│, ├, └)
-      initial_focus = 'explorer', -- Initial focus: "explorer", "original", or "modified"
+      position = 'left',
+      hidden = false,
+      width = 40,
+      height = 15,
+      auto_refresh = true,
+      indent_markers = true,
+      initial_focus = 'explorer',
       icons = {
-        folder_closed = '', -- Nerd Font folder icon (customize as needed)
-        folder_open = '', -- Nerd Font folder-open icon
+        folder_closed = '',
+        folder_open = '',
       },
-      view_mode = 'tree', -- "list" or "tree"
-      flatten_dirs = true, -- Flatten single-child directory chains in tree view
+      view_mode = 'tree',
+      flatten_dirs = true,
       file_filter = {
-        ignore = { '.git/**', '.jj/**' }, -- Glob patterns to hide (e.g., {"*.lock", "dist/*"})
+        ignore = { '.git/**', '.jj/**' },
       },
-      untracked = 'no', -- Untracked scan: "all", "normal" (collapse dirs), or "no" (skip; use for huge work trees like GIT_WORK_TREE=$HOME that hang, #389)
-      focus_on_select = false, -- Jump to modified pane after selecting a file (default: stay in explorer)
-      auto_open_on_cursor = false, -- Rebind j/k/Down/Up in the explorer to also open the file under the cursor
-      status_right_margin = 1, -- Trailing cells between status symbol (M/A/D) and right edge; increase if Nerd Font icons clip it
+      untracked = 'no',
+      focus_on_select = false,
+      auto_open_on_cursor = false,
+      status_right_margin = 1,
       line_stats = {
-        enabled = false, -- Fetch and show Git line statistics
-        count_untracked = false, -- Count untracked file lines as insertions
-        max_untracked_bytes = 1024 * 1024, -- Skip larger untracked files
+        enabled = false,
+        count_untracked = false,
+        max_untracked_bytes = 1024 * 1024,
       },
-      ellipsis = '…', -- Text appended to truncated Explorer regions
-      formatters = { -- Optional function(ctx) -> line layout callbacks; omit to use the built-ins
-        file = nil, -- File rows
-        folder = nil, -- Directory rows in tree view
-        group = nil, -- Section headers such as Changes and Staged Changes
+      ellipsis = '…',
+      formatters = {
+        file = nil,
+        folder = nil,
+        group = nil,
       },
-      visible_groups = { -- Which groups to show (can be toggled at runtime)
+      visible_groups = {
         staged = true,
         unstaged = true,
         conflicts = true,
       },
     },
-
-    -- History panel configuration (for :CodeDiff history)
     history = {
-      position = 'bottom', -- "left" or "bottom" (default: bottom)
-      width = 40, -- Width when position is "left" (columns)
-      height = 15, -- Height when position is "bottom" (lines)
-      initial_focus = 'history', -- Initial focus: "history", "original", or "modified"
-      view_mode = 'list', -- "list" or "tree" for files under commits
-      date_format = '%ar', -- Commit date rendering: "%ar" (default, relative), "%ai" (ISO), "%ad" (git default), or any strftime string (e.g. "%Y/%m/%d %H:%M:%S")
+      position = 'bottom',
+      width = 40,
+      height = 15,
+      initial_focus = 'history',
+      view_mode = 'list',
+      date_format = '%ar',
     },
-    -- Keymaps in diff view
     keymaps = {
       view = {
-        quit = 'q', -- Close diff tab
-        toggle_explorer = '<leader>b', -- Toggle explorer visibility (explorer mode only)
-        focus_explorer = '<leader>e', -- Focus explorer panel (explorer mode only)
-        next_hunk = ']c', -- Jump to next change
-        prev_hunk = '[c', -- Jump to previous change
-        next_file = ']f', -- Next file in explorer/history mode
-        prev_file = '[f', -- Previous file in explorer/history mode
-        diff_get = 'do', -- Get change from other buffer (like vimdiff)
-        diff_put = 'dp', -- Put change to other buffer (like vimdiff)
-        open_in_prev_tab = 'gf', -- Open current buffer in previous tab (or create one before)
-        close_on_open_in_prev_tab = false, -- Close codediff tab after gf opens file in previous tab
-        toggle_stage = '-', -- Stage/unstage current file (works in explorer and diff buffers)
-        toggle_staged_view = 'gS', -- Swap between staged/unstaged view of current file (#352)
-        stage_hunk = '<leader>hs', -- Stage hunk under cursor to git index
-        unstage_hunk = '<leader>hu', -- Unstage hunk under cursor from git index
-        discard_hunk = '<leader>hr', -- Discard hunk under cursor (working tree only)
-        hunk_textobject = 'ih', -- Textobject for hunk (vih to select, yih to yank, etc.)
-        show_help = 'g?', -- Show floating window with available keymaps
-        align_move = 'gm', -- Temporarily align moved code blocks across panes
-        toggle_layout = 't', -- Toggle between side-by-side and inline layout
-        toggle_compact = 'gc', -- Toggle compact mode (fold unchanged regions)
+        quit = 'q',
+        toggle_explorer = '<leader>b',
+        focus_explorer = '<leader>e',
+        next_hunk = ']c',
+        prev_hunk = '[c',
+        next_file = ']f',
+        prev_file = '[f',
+        diff_get = 'do',
+        diff_put = 'dp',
+        open_in_prev_tab = 'gf',
+        close_on_open_in_prev_tab = false,
+        toggle_stage = '-',
+        toggle_staged_view = 'gS',
+        stage_hunk = '<leader>hs',
+        unstage_hunk = '<leader>hu',
+        discard_hunk = '<leader>hr',
+        hunk_textobject = 'ih',
+        show_help = 'g?',
+        align_move = 'gm',
+        toggle_layout = 't',
+        toggle_compact = 'gc',
       },
       explorer = {
-        select = '<CR>', -- Open diff for selected file
-        hover = 'K', -- Show file diff preview
-        refresh = 'R', -- Refresh git status
-        toggle_view_mode = 'i', -- Toggle between 'list' and 'tree' views
-        stage_all = 'S', -- Stage all files
-        unstage_all = 'U', -- Unstage all files
-        restore = 'X', -- Discard changes (restore file)
-        toggle_changes = 'gu', -- Toggle Changes (unstaged) group visibility
-        toggle_staged = 'gs', -- Toggle Staged Changes group visibility
-        -- Fold keymaps (Vim-style)
-        fold_open = 'zo', -- Open fold (expand current node)
-        fold_open_recursive = 'zO', -- Open fold recursively (expand all descendants)
-        fold_close = 'zc', -- Close fold (collapse current node)
-        fold_close_recursive = 'zC', -- Close fold recursively (collapse all descendants)
-        fold_toggle = 'za', -- Toggle fold (expand/collapse current node)
-        fold_toggle_recursive = 'zA', -- Toggle fold recursively
-        fold_open_all = 'zR', -- Open all folds in tree
-        fold_close_all = 'zM', -- Close all folds in tree
+        select = '<CR>',
+        hover = 'K',
+        refresh = 'R',
+        toggle_view_mode = 'i',
+        stage_all = 'S',
+        unstage_all = 'U',
+        restore = 'X',
+        toggle_changes = 'gu',
+        toggle_staged = 'gs',
+        fold_open = 'zo',
+        fold_open_recursive = 'zO',
+        fold_close = 'zc',
+        fold_close_recursive = 'zC',
+        fold_toggle = 'za',
+        fold_toggle_recursive = 'zA',
+        fold_open_all = 'zR',
+        fold_close_all = 'zM',
       },
       history = {
-        select = '<CR>', -- Select commit/file or toggle expand
-        toggle_view_mode = 'i', -- Toggle between 'list' and 'tree' views
-        refresh = 'R', -- Refresh history (re-fetch commits)
-        -- Fold keymaps (Vim-style, apply to directory nodes only)
-        fold_open = 'zo', -- Open fold (expand current node)
-        fold_open_recursive = 'zO', -- Open fold recursively (expand all descendants)
-        fold_close = 'zc', -- Close fold (collapse current node)
-        fold_close_recursive = 'zC', -- Close fold recursively (collapse all descendants)
-        fold_toggle = 'za', -- Toggle fold (expand/collapse current node)
-        fold_toggle_recursive = 'zA', -- Toggle fold recursively
-        fold_open_all = 'zR', -- Open all folds in tree
-        fold_close_all = 'zM', -- Close all folds in tree
+        select = '<CR>',
+        toggle_view_mode = 'i',
+        refresh = 'R',
+        fold_open = 'zo',
+        fold_open_recursive = 'zO',
+        fold_close = 'zc',
+        fold_close_recursive = 'zC',
+        fold_toggle = 'za',
+        fold_toggle_recursive = 'zA',
+        fold_open_all = 'zR',
+        fold_close_all = 'zM',
       },
       conflict = {
-        accept_incoming = '<leader>ct', -- Accept incoming (theirs/left) change
-        accept_current = '<leader>co', -- Accept current (ours/right) change
-        accept_both = '<leader>cb', -- Accept both changes (incoming first)
-        discard = '<leader>cx', -- Discard both, keep base
-        -- Accept all (whole file) - uppercase versions
-        accept_all_incoming = '<leader>cT', -- Accept ALL incoming changes
-        accept_all_current = '<leader>cO', -- Accept ALL current changes
-        accept_all_both = '<leader>cB', -- Accept ALL both changes
-        discard_all = '<leader>cX', -- Discard ALL, reset to base
-        next_conflict = ']x', -- Jump to next conflict
-        prev_conflict = '[x', -- Jump to previous conflict
-        diffget_incoming = '2do', -- Get hunk from incoming (left/theirs) buffer
-        diffget_current = '3do', -- Get hunk from current (right/ours) buffer
+        accept_incoming = '<leader>ct',
+        accept_current = '<leader>co',
+        accept_both = '<leader>cb',
+        discard = '<leader>cx',
+        accept_all_incoming = '<leader>cT',
+        accept_all_current = '<leader>cO',
+        accept_all_both = '<leader>cB',
+        discard_all = '<leader>cX',
+        next_conflict = ']x',
+        prev_conflict = '[x',
+        diffget_incoming = '2do',
+        diffget_current = '3do',
       },
     },
-  },
-  keys = require('config.keymaps.plugins').codediff,
-}
+  }
+end)
+
+lazyload.on_cmd('CodeDiff', M.load)
+lazyload.on_keys({
+  { '<leader>gd', '<cmd>CodeDiff<CR>', desc = 'Git Codediff Open' },
+}, M.load)
+
+return M
