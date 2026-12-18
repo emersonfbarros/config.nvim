@@ -41,6 +41,7 @@ return {
         typescript = js_formatter(),
         typescriptreact = js_formatter(),
         yaml = { 'prettier' },
+        python = { 'ruff_fix', 'ruff_format', 'ruff_organize_imports' },
         ['_'] = { 'trim_whitespace', 'trim_newlines' },
       },
       default_format_opts = {

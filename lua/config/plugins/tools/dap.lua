@@ -44,10 +44,10 @@ return {
       type = 'server',
       host = 'localhost',
       port = '${port}',
-      executable = {
-        command = 'js-debug',
-        args = { '${port}' },
-      },
+      -- executable = {
+      --   command = 'js-debug',
+      --   args = { '${port}' },
+      -- },
     }
 
     dap.configurations.javascript = {
@@ -61,19 +61,27 @@ return {
     }
 
     dap.configurations.typescript = {
+      -- {
+      --   type = 'pwa-node',
+      --   request = 'launch',
+      --   name = 'Launch file with ts-node',
+      --   sourceMaps = true,
+      --   resolveSourceMapLocations = {
+      --     '${workspaceFolder}/**',
+      --     '!**/node_modules/**',
+      --   },
+      --   protocol = 'inspector',
+      --   runtimeExecutable = 'node',
+      --   runtimeArgs = { '-r', 'ts-node/register' },
+      --   program = '${workspaceFolder}/src/index.ts',
+      --   cwd = '${workspaceFolder}',
+      -- },
       {
         type = 'pwa-node',
         request = 'launch',
-        name = 'Launch file with ts-node',
-        sourceMaps = true,
-        resolveSourceMapLocations = {
-          '${workspaceFolder}/**',
-          '!**/node_modules/**',
-        },
-        protocol = 'inspector',
-        runtimeExecutable = 'node',
-        runtimeArgs = { '-r', 'ts-node/register' },
-        program = '${workspaceFolder}/src/index.ts',
+        runtimeExecutable = 'bun --inspect',
+        name = 'Launch file',
+        program = '${file}',
         cwd = '${workspaceFolder}',
       },
     }

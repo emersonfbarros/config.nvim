@@ -508,6 +508,7 @@ M.codediff = {
 -- │                              Mini Files                                  │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 
+---@type LazyKeysSpec[]
 M.mini_files = {
   {
     '<leader>fm',
@@ -519,7 +520,9 @@ M.mini_files = {
   {
     '<leader>fM',
     function()
-      require('mini.files').open(vim.fn.expand '%')
+      local minifiles = require 'mini.files'
+      minifiles.open(vim.api.nvim_buf_get_name(0))
+      minifiles.reveal_cwd()
     end,
     desc = 'Mini Files (current file)',
   },
@@ -529,6 +532,7 @@ M.mini_files = {
 -- │                              Arrow                                       │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 
+---@type LazyKeysSpec[]
 M.arrow = {
   { '<leader>;', desc = 'Arrow (bookmarks)' },
   { '<leader>m', desc = 'Arrow (buffer)' },
@@ -538,10 +542,15 @@ M.arrow = {
 -- │                              Conform                                     │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 
+---@type LazyKeysSpec[]
 M.conform = {
   {
     '<leader>cf',
     function()
+      if vim.b.jupynvim_filetype ~= nil and vim.fn.mode() == 'n' then
+        vim.notify('Use visual selection inside a code cell to format in jupynvim notebooks', vim.log.levels.INFO, { title = 'Conform' })
+        return
+      end
       require('conform').format {
         lsp_format = 'fallback',
         timeout_ms = 3000,
@@ -567,6 +576,7 @@ M.conform = {
 -- │                              Treesitter Context                          │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 
+---@type LazyKeysSpec[]
 M.treesitter_context = {
   {
     '<leader>ut',
@@ -581,6 +591,7 @@ M.treesitter_context = {
 -- │                              Tmux Navigation                             │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 
+---@type LazyKeysSpec[]
 M.tmux_navigation = {
   { '<C-h>', '<cmd>NvimTmuxNavigateLeft<CR>' },
   { '<C-j>', '<cmd>NvimTmuxNavigateDown<CR>' },
@@ -592,6 +603,7 @@ M.tmux_navigation = {
 -- │                              Neogit                                      │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 
+---@type LazyKeysSpec[]
 M.neogit = {
   { '<leader>gg', '<cmd>Neogit<CR>', desc = '[G]it Neo[g]it' },
 }
@@ -599,6 +611,86 @@ M.neogit = {
 -- ╭──────────────────────────────────────────────────────────────────────────╮
 -- │                              Mini Surround                               │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
+
+-- ╭──────────────────────────────────────────────────────────────────────────╮
+-- │ Coerce                                                                   │
+-- ╰──────────────────────────────────────────────────────────────────────────╯
+
+M.coerce = {
+  { '<leader>cc', group = 'Coerce', mode = { 'n', 'v' } },
+  {
+    '<leader>ccc',
+    function()
+      vim.api.nvim_feedkeys('crc', 'n', false)
+    end,
+    desc = 'camelCase',
+    mode = { 'n', 'v' },
+  },
+  {
+    '<leader>ccd',
+    function()
+      vim.api.nvim_feedkeys('crd', 'n', false)
+    end,
+    desc = 'dot.case',
+    mode = { 'n', 'v' },
+  },
+  {
+    '<leader>cck',
+    function()
+      vim.api.nvim_feedkeys('crk', 'n', false)
+    end,
+    desc = 'kebab-case',
+    mode = { 'n', 'v' },
+  },
+  {
+    '<leader>ccn',
+    function()
+      vim.api.nvim_feedkeys('crn', 'n', false)
+    end,
+    desc = 'numeronym (n7m)',
+    mode = { 'n', 'v' },
+  },
+  {
+    '<leader>ccp',
+    function()
+      vim.api.nvim_feedkeys('crp', 'n', false)
+    end,
+    desc = 'PascalCase',
+    mode = { 'n', 'v' },
+  },
+  {
+    '<leader>ccs',
+    function()
+      vim.api.nvim_feedkeys('crs', 'n', false)
+    end,
+    desc = 'snake_case',
+    mode = { 'n', 'v' },
+  },
+  {
+    '<leader>ccu',
+    function()
+      vim.api.nvim_feedkeys('cru', 'n', false)
+    end,
+    desc = 'UPPER_CASE',
+    mode = { 'n', 'v' },
+  },
+  {
+    '<leader>cc/',
+    function()
+      vim.api.nvim_feedkeys('cr/', 'n', false)
+    end,
+    desc = 'path/case',
+    mode = { 'n', 'v' },
+  },
+  {
+    '<leader>cc<space>',
+    function()
+      vim.api.nvim_feedkeys('cr ', 'n', false)
+    end,
+    desc = 'space case',
+    mode = { 'n', 'v' },
+  },
+}
 
 M.surround = {
   { 'gsa', desc = 'Add Surround', mode = { 'n', 'v' } },
@@ -608,6 +700,30 @@ M.surround = {
   { 'gsh', desc = 'Highlight Surround' },
   { 'gsr', desc = 'Replace Surround' },
   { 'gsn', desc = 'Update N Lines' },
+}
+
+-- ╭──────────────────────────────────────────────────────────────────────────╮
+-- │                              Hlslens                                     │
+-- ╰──────────────────────────────────────────────────────────────────────────╯
+
+---@type LazyKeysSpec[]
+-- nvim-hlslens 'Minimal configuration' keymaps: run the builtin search motion,
+-- then refresh the hlslens overlay. 'n'/'N' also honor the count prefix.
+M.hlslens = {
+  {
+    'n',
+    [[<Cmd>execute('normal! ' . v:count1 . 'n')<CR><Cmd>lua require('hlslens').start()<CR>]],
+    desc = 'Next match (hlslens)',
+  },
+  {
+    'N',
+    [[<Cmd>execute('normal! ' . v:count1 . 'N')<CR><Cmd>lua require('hlslens').start()<CR>]],
+    desc = 'Previous match (hlslens)',
+  },
+  { '*', [[*<Cmd>lua require('hlslens').start()<CR>]], desc = 'Search word under cursor (hlslens)' },
+  { '#', [[#<Cmd>lua require('hlslens').start()<CR>]], desc = 'Search word backward (hlslens)' },
+  { 'g*', [[g*<Cmd>lua require('hlslens').start()<CR>]], desc = 'Search partial word (hlslens)' },
+  { 'g#', [[g#<Cmd>lua require('hlslens').start()<CR>]], desc = 'Search partial word backward (hlslens)' },
 }
 
 return M

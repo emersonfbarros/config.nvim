@@ -134,14 +134,15 @@ local ViMode = {
 local FileIcon = {
   init = function(self)
     local filename = self.filename or vim.api.nvim_buf_get_name(0)
-    local extension = vim.fn.fnamemodify(filename, ':e')
-    self.icon, self.icon_color = require('nvim-web-devicons').get_icon_color(filename, extension, { default = true })
+    local icon, hl, _ = require('mini.icons').get('file', filename)
+    self.icon = icon
+    self.icon_hl = hl
   end,
   provider = function(self)
     return self.icon and (self.icon .. ' ')
   end,
   hl = function(self)
-    return { fg = self.icon_color }
+    return self.icon_hl
   end,
 }
 

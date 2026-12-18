@@ -14,7 +14,7 @@ return {
 
         -- Diagnostics
         null_ls.builtins.diagnostics.checkmake,
-        null_ls.builtins.diagnostics.editorconfig_checker,
+        -- null_ls.builtins.diagnostics.editorconfig_checker,
         null_ls.builtins.diagnostics.hadolint,
         null_ls.builtins.diagnostics.statix,
       },

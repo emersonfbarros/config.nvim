@@ -79,11 +79,11 @@ map('n', '<leader>wo', '<cmd>only<CR>', { desc = 'Close other windows' })
 -- │                              Terminal                                    │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 
--- map('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
--- map('t', '<C-h>', '<cmd>wincmd h<CR>', { desc = 'Go to left window' })
--- map('t', '<C-j>', '<cmd>wincmd j<CR>', { desc = 'Go to lower window' })
--- map('t', '<C-k>', '<cmd>wincmd k<CR>', { desc = 'Go to upper window' })
--- map('t', '<C-l>', '<cmd>wincmd l<CR>', { desc = 'Go to right window' })
+map('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
+map('t', '<C-h>', '<cmd>wincmd h<CR>', { desc = 'Go to left window' })
+map('t', '<C-j>', '<cmd>wincmd j<CR>', { desc = 'Go to lower window' })
+map('t', '<C-k>', '<cmd>wincmd k<CR>', { desc = 'Go to upper window' })
+map('t', '<C-l>', '<cmd>wincmd l<CR>', { desc = 'Go to right window' })
 
 -- ╭──────────────────────────────────────────────────────────────────────────╮
 -- │                              Copy File Info                              │
@@ -133,3 +133,9 @@ map({ 'n', 'x' }, '<leader>l', function()
     notify = true,
   }
 end, { desc = 'Copy GitHub permalink' })
+
+-- ╭──────────────────────────────────────────────────────────────────────────╮
+-- │                              UndoTree (Native)                           │
+-- ╰──────────────────────────────────────────────────────────────────────────╯
+
+map('n', '<leader>uu', '<cmd>packadd nvim.undotree | Undotree<CR>', { desc = 'Toggle UndoTree (Native)' })

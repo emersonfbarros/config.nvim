@@ -16,8 +16,8 @@ return function(bufnr)
 
   -- Code actions and refactoring
   map('<leader>cr', vim.lsp.buf.rename, 'Rename symbol')
-  map('<leader>ca', vim.lsp.buf.code_action, 'Code Action')
-  map('<leader>ca', vim.lsp.buf.code_action, 'Code Action', 'v')
+  -- map('<leader>ca', vim.lsp.buf.code_action, 'Code Action')
+  -- map('<leader>ca', vim.lsp.buf.code_action, 'Code Action', 'v')
 
   -- Symbols
   map('<leader>cs', Snacks.picker.lsp_symbols, 'Document Symbols')

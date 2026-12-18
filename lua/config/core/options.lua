@@ -1,6 +1,8 @@
 local opt = vim.opt
 local g = vim.g
 
+require('vim._core.ui2').enable {}
+
 -- Undercurl support for terminals
 vim.cmd [[let &t_Cs = "\e[4:3m"]]
 vim.cmd [[let &t_Ce = "\e[4:0m"]]
@@ -31,7 +33,6 @@ opt.cursorline = true -- Highlight current line
 opt.signcolumn = 'yes' -- Always show sign column
 opt.colorcolumn = '80' -- Show column guide
 opt.showmode = false -- Don't show mode (statusline handles it)
-opt.cmdheight = 1 -- Command line height
 opt.pumheight = 10 -- Max completion popup height
 opt.pumblend = 10 -- Popup transparency
 
@@ -60,7 +61,7 @@ opt.smartindent = true -- Smart auto-indenting
 opt.shiftround = true -- Round indent to multiple of shiftwidth
 opt.tabstop = 2 -- Number of spaces tabs count for
 opt.shiftwidth = 2 -- Size of an indent
-opt.breakindent = true -- Indent wrapped lines
+-- opt.breakindent = true -- Indent wrapped lines
 
 -- Search
 opt.ignorecase = true -- Ignore case in search
@@ -125,5 +126,10 @@ vim.filetype.add {
     ['docker-compose.yaml'] = 'yaml.docker-compose',
     ['compose.yml'] = 'yaml.docker-compose',
     ['compose.yaml'] = 'yaml.docker-compose',
+
+    ['buf.yaml'] = 'buf-config',
+    ['buf.gen.yaml'] = 'buf-config',
+    ['buf.policy.yaml'] = 'buf-config',
+    ['buf.lock'] = 'buf-config',
   },
 }
