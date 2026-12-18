@@ -5,6 +5,7 @@ local M = {}
 
 local loaded_packs = {}
 local hooks_registered = false
+local hooks_group = vim.api.nvim_create_augroup('nvim_pack_hooks', { clear = true })
 
 --- Expand a GitHub `owner/repo` shorthand into a full HTTPS clone URL.
 ---@param repo string
@@ -19,7 +20,11 @@ end
 M.policy = {
   -- Eager: must own startup state before UI/buffers initialize
   ['kanagawa.nvim'] = { policy = 'eager', trigger = 'startup', module = 'config.plugins.ui.colorscheme' },
-  ['mini.nvim'] = { policy = 'eager', trigger = 'startup (mini.icons + devicons mock)', module = 'config.plugins.ui.mini-icons' },
+  ['mini.nvim'] = {
+    policy = 'eager',
+    trigger = 'startup (mini.icons + devicons mock; other mini.* modules lazy)',
+    module = 'config.plugins.ui.mini-icons',
+  },
   ['snacks.nvim'] = { policy = 'eager', trigger = 'startup (bigfile, explorer/netrw, notifier, image)', module = 'config.plugins.ui.snacks' },
   ['jupynvim'] = { policy = 'eager', trigger = 'startup (BufReadCmd *.ipynb)', module = 'config.plugins.tools.jupynvim' },
 
@@ -37,8 +42,7 @@ M.policy = {
 
   -- Coding (lazy)
   ['blink.cmp'] = { policy = 'lazy', trigger = 'InsertEnter, CmdlineEnter', module = 'config.plugins.coding.blink-cmp' },
-  ['LuaSnip'] = { policy = 'lazy', trigger = 'dep of blink.cmp', module = 'config.plugins.coding.blink-cmp' },
-  ['friendly-snippets'] = { policy = 'lazy', trigger = 'dep of LuaSnip', module = 'config.plugins.coding.blink-cmp' },
+  ['friendly-snippets'] = { policy = 'lazy', trigger = 'dep of blink.cmp / mini.snippets', module = 'config.plugins.coding.blink-cmp' },
   ['conform.nvim'] = {
     policy = 'lazy',
     trigger = 'BufWritePre, cmd ConformInfo, keys (<leader>cf/<leader>cF)',
@@ -90,6 +94,30 @@ M.policy = {
 
 local function noop() end
 
+--- Register a PackChanged hook for a specific plugin and action kind(s).
+--- Note: hooks that must run on cold lockfile install must be registered before
+--- the very first vim.pack.add() call (see M.register_hooks).
+---@param plugin_name string
+---@param kinds ('install'|'update'|'delete')[]
+---@param callback fun(data: vim.event.packchanged.data)
+---@param desc? string
+function M.on_changed(plugin_name, kinds, callback, desc)
+  vim.api.nvim_create_autocmd('PackChanged', {
+    group = hooks_group,
+    desc = desc,
+    callback = function(ev)
+      local data = ev.data
+      if data.spec.name ~= plugin_name or not vim.tbl_contains(kinds, data.kind) then
+        return
+      end
+      local ok, err = xpcall(callback, debug.traceback, data)
+      if not ok then
+        vim.notify(('PackChanged hook (%s) failed:\n%s'):format(plugin_name, tostring(err)), vim.log.levels.WARN)
+      end
+    end,
+  })
+end
+
 --- Register PackChanged build/install hooks before the very first vim.pack.add() call.
 function M.register_hooks()
   if hooks_registered then
@@ -97,44 +125,25 @@ function M.register_hooks()
   end
   hooks_registered = true
 
-  vim.api.nvim_create_autocmd('PackChanged', {
-    group = vim.api.nvim_create_augroup('nvim_pack_hooks', { clear = true }),
-    callback = function(ev)
-      local name = ev.data.spec.name
-      local kind = ev.data.kind
-      local path = ev.data.path
+  M.on_changed('nvim-treesitter', { 'install', 'update' }, function()
+    M.packadd 'nvim-treesitter'
+    pcall(vim.cmd, 'TSUpdate')
+  end, 'Update treesitter parsers')
 
-      if kind ~= 'install' and kind ~= 'update' then
-        return
+  M.on_changed('jupynvim', { 'install', 'update' }, function(data)
+    local install_file = data.path .. '/lua/jupynvim/install.lua'
+    if vim.uv.fs_stat(install_file) then
+      local install = dofile(install_file)
+      if type(install) == 'table' and type(install.run) == 'function' then
+        install.run { dir = data.path }
       end
+    end
+  end, 'Install jupynvim backend binaries')
 
-      if name == 'nvim-treesitter' then
-        M.packadd 'nvim-treesitter'
-        pcall(vim.cmd, 'TSUpdate')
-      elseif name == 'LuaSnip' then
-        if vim.fn.executable 'make' == 1 then
-          local res = vim.system({ 'make', 'install_jsregexp' }, { cwd = path }):wait()
-          if res.code ~= 0 then
-            vim.notify('LuaSnip jsregexp build failed: ' .. (res.stderr or ''), vim.log.levels.WARN)
-          end
-        end
-      elseif name == 'jupynvim' then
-        local install_file = path .. '/lua/jupynvim/install.lua'
-        if vim.uv.fs_stat(install_file) then
-          local ok, install = pcall(dofile, install_file)
-          if ok and type(install) == 'table' and type(install.run) == 'function' then
-            local run_ok, err = pcall(install.run, { dir = path })
-            if not run_ok then
-              vim.notify('jupynvim install hook failed: ' .. tostring(err), vim.log.levels.WARN)
-            end
-          end
-        end
-      elseif name == 'kanagawa.nvim' and kind == 'update' then
-        M.packadd 'kanagawa.nvim'
-        pcall(vim.cmd, 'KanagawaCompile')
-      end
-    end,
-  })
+  M.on_changed('kanagawa.nvim', { 'update' }, function()
+    M.packadd 'kanagawa.nvim'
+    pcall(vim.cmd, 'KanagawaCompile')
+  end, 'Recompile kanagawa colorscheme')
 end
 
 --- Register plugin spec(s) with vim.pack.
@@ -172,7 +181,7 @@ function M.packadd(names)
   end
 end
 
---- Build an idempotent loader that packadds the given plugin(s) and runs setup_fn once.
+--- Build an idempotent, error-isolated loader that packadds plugin(s) and runs setup_fn once.
 ---@param names string|string[]
 ---@param setup_fn? fun()
 ---@return fun()
@@ -185,7 +194,11 @@ function M.loader(names, setup_fn)
     done = true
     M.packadd(names)
     if setup_fn then
-      setup_fn()
+      local label = type(names) == 'table' and table.concat(names, ',') or names
+      local ok, err = xpcall(setup_fn, debug.traceback)
+      if not ok then
+        vim.notify(('Plugin setup failed (%s):\n%s'):format(label, tostring(err)), vim.log.levels.WARN)
+      end
     end
   end
 end
@@ -227,6 +240,9 @@ local plugin_modules = {
   -- UI (lazy)
   'config.plugins.ui.heirline',
   'config.plugins.ui.hlslens',
+  'config.plugins.ui.mini-cmdline',
+  'config.plugins.ui.mini-hipatterns',
+  'config.plugins.ui.mini-misc',
   'config.plugins.ui.mini-trailspace',
   'config.plugins.ui.tiny-cmdline',
   'config.plugins.ui.tiny-code-actions',
@@ -245,6 +261,8 @@ local plugin_modules = {
   -- Editor (lazy)
   'config.plugins.editor.arrow',
   'config.plugins.editor.coerce',
+  'config.plugins.editor.mini-align',
+  'config.plugins.editor.mini-splitjoin',
   'config.plugins.editor.surround',
   'config.plugins.editor.trouble',
 
@@ -265,7 +283,10 @@ function M.setup()
   M.register_hooks()
 
   for _, mod in ipairs(plugin_modules) do
-    require(mod)
+    local ok, err = xpcall(require, debug.traceback, mod)
+    if not ok then
+      vim.notify(('Failed loading plugin module `%s`:\n%s'):format(mod, tostring(err)), vim.log.levels.WARN)
+    end
   end
 end
 

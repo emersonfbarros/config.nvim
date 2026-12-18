@@ -173,12 +173,8 @@ local load_textobjects = pack.loader({ 'nvim-treesitter', 'nvim-treesitter-texto
 end)
 
 -- Load treesitter early when opening files from the command line
-if vim.fn.argc(-1) > 0 then
-  M.load()
-else
-  lazyload.on_event({ 'BufReadPre', 'BufNewFile' }, M.load)
-  lazyload.on_very_lazy(M.load)
-end
+lazyload.now_if_args(M.load)
+lazyload.on_event({ 'BufReadPre', 'BufNewFile' }, M.load)
 
 lazyload.on_cmd({ 'TSUpdate', 'TSInstall', 'TSUninstall', 'TSModuleInfo' }, M.load)
 lazyload.on_event({ 'BufReadPre', 'BufNewFile' }, load_context)

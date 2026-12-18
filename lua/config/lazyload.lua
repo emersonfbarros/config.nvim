@@ -1,8 +1,8 @@
 -- Lazyload queues and trigger helpers for vim.pack.
 --
--- Modeled on Fredrik Averpil's on_vim_enter / on_override pattern, extended with
--- explicit trigger helpers for User VeryLazy, autocmd events, filetypes, commands,
--- and keymap stubs.
+-- Combines Fredrik Averpil's on_vim_enter / on_override queues with MiniMax's
+-- xpcall error isolation, now_if_args, and ftplugin replay on FileType triggers,
+-- plus explicit command-stub and keymap-stub loaders.
 
 local M = {}
 
@@ -10,16 +10,28 @@ local vim_enter_queue = {}
 local override_queue = {}
 local very_lazy_fired = false
 
+---@param fn fun(...)
+---@param label string
+---@param ... any
+local function safe_call(fn, label, ...)
+  local ok, err = xpcall(fn, debug.traceback, ...)
+  if not ok then
+    vim.notify(('%s error:\n%s'):format(label, tostring(err)), vim.log.levels.WARN)
+  end
+end
+
 ---@param queue { fn: fun(), sync: boolean }[]
 local function drain(queue)
   for _, entry in ipairs(queue) do
     if not entry.sync then
-      vim.schedule(entry.fn)
+      vim.schedule(function()
+        safe_call(entry.fn, 'lazyload.on_vim_enter')
+      end)
     end
   end
   for _, entry in ipairs(queue) do
     if entry.sync then
-      entry.fn()
+      safe_call(entry.fn, 'lazyload.on_vim_enter(sync)')
     end
   end
 end
@@ -30,10 +42,7 @@ local function drain_override()
   end
   for _, entry in ipairs(override_queue) do
     vim.schedule(function()
-      local ok, err = pcall(entry.fn)
-      if not ok then
-        vim.notify(('.nvim.lua override error:\n%s'):format(err), vim.log.levels.ERROR)
-      end
+      safe_call(entry.fn, '.nvim.lua override')
     end)
   end
   override_queue = nil
@@ -60,9 +69,11 @@ function M.on_vim_enter(fn, opts)
   if vim_enter_queue then
     table.insert(vim_enter_queue, { fn = fn, sync = sync })
   elseif sync then
-    fn()
+    safe_call(fn, 'lazyload.on_vim_enter(sync)')
   else
-    vim.schedule(fn)
+    vim.schedule(function()
+      safe_call(fn, 'lazyload.on_vim_enter')
+    end)
   end
 end
 
@@ -72,7 +83,9 @@ function M.on_override(fn)
   if override_queue then
     table.insert(override_queue, { fn = fn })
   else
-    vim.schedule(fn)
+    vim.schedule(function()
+      safe_call(fn, '.nvim.lua override')
+    end)
   end
 end
 
@@ -80,14 +93,28 @@ end
 ---@param fn fun()
 function M.on_very_lazy(fn)
   if very_lazy_fired then
-    vim.schedule(fn)
+    vim.schedule(function()
+      safe_call(fn, 'lazyload.on_very_lazy')
+    end)
     return
   end
   vim.api.nvim_create_autocmd('User', {
     pattern = 'VeryLazy',
     once = true,
-    callback = fn,
+    callback = function()
+      safe_call(fn, 'lazyload.on_very_lazy')
+    end,
   })
+end
+
+--- Run immediately if Neovim was started with file arguments, else on User VeryLazy.
+---@param fn fun()
+function M.now_if_args(fn)
+  if vim.fn.argc(-1) > 0 then
+    safe_call(fn, 'lazyload.now_if_args')
+  else
+    M.on_very_lazy(fn)
+  end
 end
 
 --- Run once on the specified autocmd event(s).
@@ -98,15 +125,28 @@ function M.on_event(events, fn, opts)
   vim.api.nvim_create_autocmd(events, {
     pattern = opts and opts.pattern or nil,
     once = true,
-    callback = fn,
+    callback = function(ev)
+      safe_call(fn, 'lazyload.on_event(' .. (ev.event or 'event') .. ')', ev)
+    end,
   })
 end
 
 --- Run once when any of the given filetypes is entered.
+--- Replays ftplugin loading for the triggering buffer if the loader added new ftplugin files.
 ---@param ft string|string[]
 ---@param fn fun(ev: vim.api.keyset.create_autocmd.callback_args)
 function M.on_ft(ft, fn)
-  M.on_event('FileType', fn, { pattern = ft })
+  M.on_event('FileType', function(ev)
+    local match = ev.match
+    local before = match ~= '' and #vim.api.nvim_get_runtime_file('ftplugin/' .. match .. '*', true) or 0
+    fn(ev)
+    if match ~= '' and ev.buf and vim.api.nvim_buf_is_valid(ev.buf) then
+      local after = #vim.api.nvim_get_runtime_file('ftplugin/' .. match .. '*', true)
+      if after > before and vim.bo[ev.buf].filetype == match then
+        vim.bo[ev.buf].filetype = match
+      end
+    end
+  end, { pattern = ft })
 end
 
 --- Register stub user commands that load the plugin and replay the command on first use.
@@ -137,7 +177,7 @@ function M.on_cmd(cmds, load_fn)
       nargs = '*',
       range = true,
       bang = true,
-      complete = function(arg_lead, cmd_line, cursor_pos)
+      complete = function(_, cmd_line, cursor_pos)
         clear_stubs()
         load_fn()
         return vim.fn.getcompletion(cmd_line:sub(1, cursor_pos), 'cmdline')
