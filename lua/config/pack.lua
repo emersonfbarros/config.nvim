@@ -86,7 +86,6 @@ M.policy = {
   ['neotest-golang'] = { policy = 'lazy', trigger = 'dep of neotest', module = 'config.plugins.tools.neotest' },
   ['neotest-jest'] = { policy = 'lazy', trigger = 'dep of neotest', module = 'config.plugins.tools.neotest' },
   ['nvim-tmux-navigation'] = { policy = 'lazy', trigger = 'keys (<C-h/j/k/l>)', module = 'config.plugins.tools.nvim-tmux-navigation' },
-  ['sidekick.nvim'] = { policy = 'lazy', trigger = 'keys (<leader>a*, <C-.>)', module = 'config.plugins.tools.sidekick' },
 }
 
 local function noop() end
@@ -259,7 +258,6 @@ local plugin_modules = {
   'config.plugins.tools.dap',
   'config.plugins.tools.neotest',
   'config.plugins.tools.nvim-tmux-navigation',
-  'config.plugins.tools.sidekick',
 }
 
 function M.setup()

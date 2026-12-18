@@ -15,7 +15,6 @@ local load = pack.loader('which-key.nvim', function()
     spec = {
       mode = { 'n', 'v' },
       -- Leader groups
-      { '<leader>a', group = 'AI/Sidekick', icon = '󰚩' },
       { '<leader>b', group = 'Buffer', icon = '' },
       { '<leader>c', group = 'Code', icon = '' },
       { '<leader>cc', group = 'Coerce' },
