@@ -1,18 +1,21 @@
-return {
-  'rachartier/tiny-code-action.nvim',
-  dependencies = {
-    {
-      'folke/snacks.nvim',
-      opts = {
-        terminal = {},
-      },
-    },
-  },
-  event = 'LspAttach',
-  opts = {},
-  init = function()
-    vim.keymap.set({ 'n', 'x' }, '<leader>ca', function()
+local lazyload = require 'config.lazyload'
+local pack = require 'config.pack'
+
+pack.add({ pack.gh 'rachartier/tiny-code-action.nvim' }, { lazy = true })
+
+local load = pack.loader('tiny-code-action.nvim', function()
+  require('tiny-code-action').setup {
+    picker = 'snacks',
+  }
+end)
+
+lazyload.on_keys({
+  {
+    '<leader>ca',
+    function()
       require('tiny-code-action').code_action {}
-    end, { noremap = true, silent = true, desc = 'LSP: Code Action' })
-  end,
-}
+    end,
+    mode = { 'n', 'x' },
+    desc = 'LSP: Code Action',
+  },
+}, load)

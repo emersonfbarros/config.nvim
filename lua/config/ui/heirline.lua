@@ -415,7 +415,7 @@ local SpecialStatusline = {
   condition = function()
     return conditions.buffer_matches {
       buftype = { 'nofile', 'prompt', 'help', 'quickfix' },
-      filetype = { '^git.*', 'fugitive', 'Trouble', 'Neogit*', 'lazy' },
+      filetype = { '^git.*', 'fugitive', 'Trouble', 'Neogit*', 'nvim-pack' },
     }
   end,
 

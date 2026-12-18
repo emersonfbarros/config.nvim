@@ -1,7 +1,10 @@
-return {
-  'folke/which-key.nvim',
-  event = 'VeryLazy',
-  opts = {
+local lazyload = require 'config.lazyload'
+local pack = require 'config.pack'
+
+pack.add({ pack.gh 'folke/which-key.nvim' }, { lazy = true })
+
+local load = pack.loader('which-key.nvim', function()
+  require('which-key').setup {
     preset = 'helix',
     plugins = {
       spelling = {
@@ -39,5 +42,7 @@ return {
       -- Hidden
       { '<leader><tab>', hidden = true },
     },
-  },
-}
+  }
+end)
+
+lazyload.on_very_lazy(load)

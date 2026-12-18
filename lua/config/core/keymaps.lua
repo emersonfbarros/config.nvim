@@ -111,30 +111,6 @@ map('n', '[Q', '<cmd>cfirst<CR>zz', { desc = 'First quickfix item' })
 map('n', ']Q', '<cmd>clast<CR>zz', { desc = 'Last quickfix item' })
 
 -- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Git (GitHub)                                │
--- ╰──────────────────────────────────────────────────────────────────────────╯
-
-map({ 'n', 'x' }, '<leader>l', function()
-  if vim.fn.executable 'gh' ~= 1 then
-    vim.notify('gh CLI not found in PATH', vim.log.levels.WARN)
-    return
-  end
-
-  local git_check = vim.fn.system 'git rev-parse --is-inside-work-tree 2>/dev/null'
-  if not git_check:find 'true' then
-    vim.notify('Not a git repository', vim.log.levels.WARN)
-    return
-  end
-
-  Snacks.gitbrowse {
-    open = function(url)
-      vim.fn.setreg('+', url)
-    end,
-    notify = true,
-  }
-end, { desc = 'Copy GitHub permalink' })
-
--- ╭──────────────────────────────────────────────────────────────────────────╮
 -- │                              UndoTree (Native)                           │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
 
