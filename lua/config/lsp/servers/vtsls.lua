@@ -95,6 +95,7 @@ return {
         arguments = opts.arguments,
       }
       if opts.open then
+        require('config.plugins.editor.trouble').load()
         require('trouble').open {
           mode = 'lsp_command',
           params = params,

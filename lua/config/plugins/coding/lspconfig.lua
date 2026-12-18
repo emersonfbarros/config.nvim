@@ -1,61 +1,63 @@
-return {
-  {
-    'neovim/nvim-lspconfig',
-    event = { 'BufReadPre', 'BufNewFile' },
-    dependencies = {
-      'saghen/blink.cmp',
-      'folke/snacks.nvim',
-      {
-        'j-hui/fidget.nvim',
-        event = 'LspAttach',
-        opts = {
-          notification = {
-            window = {
-              winblend = 0,
-            },
-          },
-        },
-      },
-    },
-    config = function()
-      local lsp = require 'config.lsp'
+local lazyload = require 'config.lazyload'
+local pack = require 'config.pack'
 
-      vim.api.nvim_create_autocmd('LspAttach', {
-        group = vim.api.nvim_create_augroup('nvim-lsp-attach', { clear = true }),
-        callback = function(event)
-          local bufnr = event.buf
-          local client = vim.lsp.get_client_by_id(event.data.client_id)
-          if not client then
-            return
-          end
+pack.add({ pack.gh 'neovim/nvim-lspconfig' }, { lazy = true })
 
-          lsp.on_attach(client, bufnr)
+local load = pack.loader('nvim-lspconfig', function()
+  local blink = require 'config.plugins.coding.blink-cmp'
+  local lsp = require 'config.lsp'
+
+  vim.api.nvim_create_autocmd('LspAttach', {
+    group = vim.api.nvim_create_augroup('nvim-lsp-attach', { clear = true }),
+    callback = function(event)
+      local bufnr = event.buf
+      local client = vim.lsp.get_client_by_id(event.data.client_id)
+      if not client then
+        return
+      end
+
+      lsp.on_attach(client, bufnr)
+    end,
+  })
+
+  -- LSP progress notifications via snacks.notifier (replaces fidget.nvim)
+  local spinner = { '⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏' }
+  vim.api.nvim_create_autocmd('LspProgress', {
+    group = vim.api.nvim_create_augroup('nvim-lsp-progress', { clear = true }),
+    ---@param ev { data: { client_id: integer, params: lsp.ProgressParams } }
+    callback = function(ev)
+      local value = ev.data.params.value
+      local status = vim.lsp.status()
+      if status == '' and value.kind ~= 'end' then
+        return
+      end
+      vim.notify(status ~= '' and status or 'Done', vim.log.levels.INFO, {
+        id = 'lsp_progress_' .. tostring(ev.data.client_id),
+        title = 'LSP Progress',
+        opts = function(notif)
+          notif.icon = value.kind == 'end' and ' ' or spinner[math.floor(vim.uv.hrtime() / (1e6 * 80)) % #spinner + 1]
         end,
       })
-
-      -- Setup diagnostics
-      lsp.setup_diagnostics()
-
-      -- Load server configurations
-      local servers = require 'config.lsp.servers'
-
-      -- Extend LSP capabilities with blink.cmp
-      local blink_cmp_capabilities = require('blink.cmp').get_lsp_capabilities()
-      local client_capabilities = vim.lsp.protocol.make_client_capabilities()
-      local merged_capabilities = vim.tbl_deep_extend('force', {}, client_capabilities, blink_cmp_capabilities)
-
-      -- Configure and enable each server
-      -- vim.lsp.config() merges with defaults from nvim-lspconfig's lsp/ folder
-      -- We add our custom settings on top of those defaults
-      for server, opts in pairs(servers) do
-        -- Merge capabilities (our custom + blink.cmp + any server-specific)
-        opts.capabilities = vim.tbl_deep_extend('force', {}, merged_capabilities, opts.capabilities or {})
-
-        -- vim.lsp.config() will deep-merge with the defaults from lsp/<server>.lua
-        -- This preserves cmd, filetypes, root_dir from nvim-lspconfig while adding our settings
-        vim.lsp.config(server, opts)
-        vim.lsp.enable(server)
-      end
     end,
-  },
-}
+  })
+
+  -- Setup diagnostics
+  lsp.setup_diagnostics()
+
+  -- Load server configurations
+  local servers = require 'config.lsp.servers'
+
+  -- Extend LSP capabilities with blink.cmp
+  local blink_cmp_capabilities = blink.get_lsp_capabilities()
+  local client_capabilities = vim.lsp.protocol.make_client_capabilities()
+  local merged_capabilities = vim.tbl_deep_extend('force', {}, client_capabilities, blink_cmp_capabilities)
+
+  -- Configure and enable each server
+  for server, opts in pairs(servers) do
+    opts.capabilities = vim.tbl_deep_extend('force', {}, merged_capabilities, opts.capabilities or {})
+    vim.lsp.config(server, opts)
+    vim.lsp.enable(server)
+  end
+end)
+
+lazyload.on_event({ 'BufReadPre', 'BufNewFile' }, load)

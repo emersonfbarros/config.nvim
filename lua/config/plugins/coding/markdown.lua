@@ -1,28 +1,20 @@
-return {
-  {
-    'MeanderingProgrammer/render-markdown.nvim',
-    ft = 'markdown',
-    dependencies = {
-      'nvim-treesitter/nvim-treesitter',
-      'echasnovski/mini.icons',
+local lazyload = require 'config.lazyload'
+local pack = require 'config.pack'
+
+pack.add({ pack.gh 'MeanderingProgrammer/render-markdown.nvim' }, { lazy = true })
+
+local load = pack.loader('render-markdown.nvim', function()
+  require('config.plugins.coding.treesitter').load()
+  require('render-markdown').setup {
+    heading = {
+      sign = false,
+      icons = { '󰎤 ', '󰎧 ', '󰎪 ', '󰎭 ', '󰎱 ', '󰎳 ' },
     },
-    opts = {
-      heading = {
-        sign = false,
-        icons = { '󰎤 ', '󰎧 ', '󰎪 ', '󰎭 ', '󰎱 ', '󰎳 ' },
-      },
-      code = {
-        sign = false,
-      },
+    code = {
+      sign = false,
     },
-  },
-  -- {
-  --   'iamcco/markdown-preview.nvim',
-  --   cmd = { 'MarkdownPreviewToggle', 'MarkdownPreview', 'MarkdownPreviewStop' },
-  --   ft = { 'markdown' },
-  --   build = 'cd app && npm install',
-  --   init = function()
-  --     vim.g.mkdp_filetypes = { 'markdown' }
-  --   end,
-  -- },
-}
+  }
+end)
+
+lazyload.on_ft('markdown', load)
+lazyload.on_cmd('RenderMarkdown', load)

@@ -1,39 +1,45 @@
-return {
-  'folke/lazydev.nvim',
-  ft = 'lua',
-  cmd = 'LazyDev',
-  opts = {
+local lazyload = require 'config.lazyload'
+local pack = require 'config.pack'
+
+pack.add({ pack.gh 'folke/lazydev.nvim' }, { lazy = true })
+
+local load = pack.loader('lazydev.nvim', function()
+  local lazydev = require 'lazydev'
+  lazydev.setup {
     library = {
       -- Load luvit types when the `vim.uv` word is found
       { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
       -- Load snacks types when Snacks is found
       { path = 'snacks.nvim', words = { 'Snacks' } },
-      -- Lazy.nvim
-      { path = 'lazy.nvim', words = { 'LazyVim' } },
     },
-    -- Only enable in Neovim config directories
+    -- Only enable in Neovim config / vim.pack plugin directories
     enabled = function(root_dir)
-      -- Check if we're in a Neovim config directory
       local nvim_config = vim.fn.stdpath 'config'
       local nvim_data = vim.fn.stdpath 'data'
 
-      -- Enable for stdpath config
       if vim.startswith(root_dir, nvim_config) then
         return true
       end
 
-      -- Enable for plugin directories in lazy folder
-      if vim.startswith(root_dir, nvim_data .. '/lazy') then
+      if vim.startswith(root_dir, nvim_data .. '/site/pack') then
         return true
       end
 
-      -- Check for .luarc.json or .luarc.jsonc (indicates Neovim/Lua project)
       if vim.uv.fs_stat(root_dir .. '/.luarc.json') or vim.uv.fs_stat(root_dir .. '/.luarc.jsonc') then
         return true
       end
 
-      -- Disable for other Lua files (like Lua projects not related to Neovim)
       return false
     end,
-  },
-}
+  }
+end)
+
+lazyload.on_ft('lua', load)
+lazyload.on_cmd('LazyDev', load)
+
+package.preload['lazydev.integrations.blink'] = function()
+  load()
+  package.preload['lazydev.integrations.blink'] = nil
+  package.loaded['lazydev.integrations.blink'] = nil
+  return require 'lazydev.integrations.blink'
+end
