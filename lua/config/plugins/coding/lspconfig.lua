@@ -47,14 +47,11 @@ local load = pack.loader('nvim-lspconfig', function()
   -- Load server configurations
   local servers = require 'config.lsp.servers'
 
-  -- Extend LSP capabilities with blink.cmp
-  local blink_cmp_capabilities = blink.get_lsp_capabilities()
-  local client_capabilities = vim.lsp.protocol.make_client_capabilities()
-  local merged_capabilities = vim.tbl_deep_extend('force', {}, client_capabilities, blink_cmp_capabilities)
+  -- Extend global LSP capabilities with blink.cmp for all servers
+  vim.lsp.config('*', { capabilities = blink.get_lsp_capabilities() })
 
   -- Configure and enable each server
   for server, opts in pairs(servers) do
-    opts.capabilities = vim.tbl_deep_extend('force', {}, merged_capabilities, opts.capabilities or {})
     vim.lsp.config(server, opts)
     vim.lsp.enable(server)
   end

@@ -40,14 +40,14 @@ return {
       local action, uri, range = unpack(command.arguments)
 
       local function move(newf)
-        client.request('workspace/executeCommand', {
+        client:request('workspace/executeCommand', {
           command = command.command,
           arguments = { action, uri, range, newf },
         })
       end
 
-      local fname = vim.uri_to_fname(uri)
-      client.request('workspace/executeCommand', {
+      local fname = vim.uri.to_fname(uri)
+      client:request('workspace/executeCommand', {
         command = 'typescript.tsserverRequest',
         arguments = {
           'getMoveToRefactoringFileSuggestions',
@@ -131,7 +131,7 @@ return {
     vim.keymap.set('n', 'gR', function()
       lsp_exec {
         command = 'typescript.findAllFileReferences',
-        arguments = { vim.uri_from_bufnr(0) },
+        arguments = { vim.uri.from_buf(0) },
         open = true,
       }
     end, { buffer = bufnr, desc = 'File References' })

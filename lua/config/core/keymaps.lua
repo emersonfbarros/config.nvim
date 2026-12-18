@@ -59,6 +59,10 @@ map('n', '<M-k>', '<cmd>m .-2<CR>==', { desc = 'Move line up', silent = true })
 map('n', ']<Space>', 'o<Esc>k', { desc = 'Add blank line below' })
 map('n', '[<Space>', 'O<Esc>j', { desc = 'Add blank line above' })
 
+-- Linewise paste above/below
+map('n', '[p', '<Cmd>exe "iput! " . v:register<CR>', { desc = 'Paste linewise above' })
+map('n', ']p', '<Cmd>exe "iput "  . v:register<CR>', { desc = 'Paste linewise below' })
+
 -- ╭──────────────────────────────────────────────────────────────────────────╮
 -- │                              Windows                                     │
 -- ╰──────────────────────────────────────────────────────────────────────────╯

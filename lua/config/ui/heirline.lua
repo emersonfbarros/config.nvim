@@ -370,6 +370,29 @@ local Ruler = {
   hl = { fg = 'bright_fg' },
 }
 
+-- Visible under cmdheight=0 (requires showcmdloc='statusline')
+local MacroRecording = {
+  condition = function()
+    return vim.fn.reg_recording() ~= ''
+  end,
+  provider = function()
+    return '󰑋 @' .. vim.fn.reg_recording() .. ' '
+  end,
+  hl = { fg = 'red', bold = true },
+  update = {
+    'RecordingEnter',
+    'RecordingLeave',
+    callback = vim.schedule_wrap(function()
+      vim.cmd 'redrawstatus'
+    end),
+  },
+}
+
+local ShowCmd = {
+  provider = '%S ',
+  hl = { fg = 'yellow' },
+}
+
 -- ╭──────────────────────────────────────────────────────────────────────────╮
 -- │                          Assembling Statuslines                          │
 -- ╰──────────────────────────────────────────────────────────────────────────╯
@@ -392,6 +415,8 @@ local DefaultStatusline = {
 
   -- Far Right: Position info
   Align,
+  MacroRecording,
+  ShowCmd,
   FileIcon,
   FileType,
   Space,
