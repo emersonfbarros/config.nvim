@@ -24,7 +24,8 @@ local load = pack.loader({
   vim.diagnostic.config({
     virtual_text = {
       format = function(diagnostic)
-        return diagnostic.message:gsub('\n', ' '):gsub('\t', ' '):gsub('%s+', ' '):gsub('^%s+', '')
+        local msg = diagnostic.message:gsub('\n', ' '):gsub('\t', ' '):gsub('%s+', ' '):gsub('^%s+', '')
+        return msg
       end,
     },
   }, neotest_ns)
