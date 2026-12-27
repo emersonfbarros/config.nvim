@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "LuaJIT",
+  "workspace.checkThirdParty": false,
+  "telemetry.enable": false,
+  "diagnostics.globals": ["Snacks"],
+  "workspace.library": [
+    "${env:VIMRUNTIME}/lua",
+    "lua",
+    "~/.local/share/nvim.backup/site/pack/core/opt/nvim-lspconfig/lua",
+    "~/.local/share/nvim.backup/site/pack/core/opt/blink.cmp/lua",
+    "~/.local/share/nvim.backup/site/pack/core/opt/kanagawa.nvim/lua",
+    "~/.local/share/nvim.backup/site/pack/core/opt/snacks.nvim/lua",
+    "~/.local/share/nvim.backup/site/pack/core/opt/trouble.nvim/lua"
+  ]
+}

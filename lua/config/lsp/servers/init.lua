@@ -31,6 +31,9 @@ M.lua_ls = {
         },
       },
       telemetry = { enable = false },
+      diagnostics = {
+        globals = { 'Snacks' },
+      },
       codeLens = {
         enable = true,
       },
