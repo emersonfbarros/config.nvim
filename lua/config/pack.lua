@@ -3,9 +3,25 @@
 
 local M = {}
 
+M.stats = {}
+
 local loaded_packs = {}
+local load_order = 0
 local hooks_registered = false
 local hooks_group = vim.api.nvim_create_augroup('nvim_pack_hooks', { clear = true })
+
+---@param name string
+---@param elapsed_ms number
+local function record_load(name, elapsed_ms)
+  local stat = M.stats[name]
+  if not stat then
+    load_order = load_order + 1
+    M.stats[name] = { loaded = true, time_ms = elapsed_ms, order = load_order }
+  else
+    stat.loaded = true
+    stat.time_ms = (stat.time_ms or 0) + elapsed_ms
+  end
+end
 
 --- Expand a GitHub `owner/repo` shorthand into a full HTTPS clone URL.
 ---@param repo string
@@ -173,6 +189,7 @@ function M.packadd(names)
   for _, name in ipairs(list) do
     if not loaded_packs[name] then
       loaded_packs[name] = true
+      local t0 = vim.uv.hrtime()
       vim.cmd.packadd { vim.fn.escape(name, ' '), magic = { file = false } }
       if vim.v.vim_did_enter == 1 then
         local path = vim.fs.joinpath(vim.fn.stdpath 'data', 'site', 'pack', 'core', 'opt', name)
@@ -181,6 +198,7 @@ function M.packadd(names)
           vim.cmd.source { file, magic = { file = false } }
         end
       end
+      record_load(name, (vim.uv.hrtime() - t0) / 1e6)
     end
   end
 end
@@ -199,7 +217,11 @@ function M.loader(names, setup_fn)
     M.packadd(names)
     if setup_fn then
       local label = type(names) == 'table' and table.concat(names, ',') or names
+      local primary = type(names) == 'table' and names[#names] or names
+      ---@cast primary string
+      local t0 = vim.uv.hrtime()
       local ok, err = xpcall(setup_fn, debug.traceback)
+      record_load(primary, (vim.uv.hrtime() - t0) / 1e6)
       if not ok then
         vim.notify(('Plugin setup failed (%s):\n%s'):format(label, tostring(err)), vim.log.levels.WARN)
       end
@@ -286,12 +308,27 @@ function M.setup()
   disable_builtin_plugins()
   M.register_hooks()
 
-  for _, mod in ipairs(plugin_modules) do
-    local ok, err = xpcall(require, debug.traceback, mod)
-    if not ok then
-      vim.notify(('Failed loading plugin module `%s`:\n%s'):format(mod, tostring(err)), vim.log.levels.WARN)
+  local eager_by_module = {}
+  for name, info in pairs(M.policy) do
+    if info.policy == 'eager' then
+      eager_by_module[info.module] = name
     end
   end
+
+  for _, mod in ipairs(plugin_modules) do
+    local t0 = vim.uv.hrtime()
+    local ok, err = xpcall(require, debug.traceback, mod)
+    local elapsed_ms = (vim.uv.hrtime() - t0) / 1e6
+    if not ok then
+      vim.notify(('Failed loading plugin module `%s`:\n%s'):format(mod, tostring(err)), vim.log.levels.WARN)
+    elseif eager_by_module[mod] then
+      record_load(eager_by_module[mod], elapsed_ms)
+    end
+  end
+
+  vim.api.nvim_create_user_command('PackStatus', function()
+    require('config.pack-status').open()
+  end, { desc = 'Show vim.pack plugin loading status and timings' })
 end
 
 return M
