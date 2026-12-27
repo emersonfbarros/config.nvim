@@ -69,7 +69,7 @@ opt.smartcase = true -- Case-sensitive if uppercase present
 opt.inccommand = 'split' -- Preview substitutions live
 
 -- Completion
-opt.completeopt = 'fuzzy,menu,menuone,noselect'
+opt.completeopt = { 'fuzzy', 'menu', 'menuone', 'noselect' }
 
 -- Undo/backup
 opt.undofile = true -- Persistent undo
