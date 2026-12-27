@@ -1,7 +1,10 @@
-return {
-  'otavioschwanck/arrow.nvim',
-  keys = require('config.keymaps.plugins').arrow,
-  opts = {
+local lazyload = require 'config.lazyload'
+local pack = require 'config.pack'
+
+pack.add({ pack.gh 'otavioschwanck/arrow.nvim' }, { lazy = true })
+
+local load = pack.loader('arrow.nvim', function()
+  require('arrow').setup {
     show_icons = true,
     leader_key = '<leader>;',
     buffer_leader_key = '<leader>m',
@@ -18,5 +21,10 @@ return {
       next_item = ']',
       prev_item = '[',
     },
-  },
-}
+  }
+end)
+
+lazyload.on_keys({
+  { '<leader>;', desc = 'Arrow (bookmarks)' },
+  { '<leader>m', desc = 'Arrow (buffer)' },
+}, load)

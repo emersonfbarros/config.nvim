@@ -8,7 +8,7 @@ function M.on_attach(client, bufnr)
   require 'config.keymaps.lsp'(bufnr)
 
   -- LSP-based folding
-  if client.supports_method(vim.lsp.protocol.Methods.textDocument_foldingRange, bufnr) then
+  if not vim.b[bufnr].jupynvim_filetype and client:supports_method(vim.lsp.protocol.Methods.textDocument_foldingRange, bufnr) then
     vim.opt_local.foldmethod = 'expr'
     vim.opt_local.foldexpr = 'v:lua.vim.lsp.foldexpr()'
   end
@@ -33,11 +33,7 @@ function M.setup_diagnostics()
         [vim.diagnostic.severity.HINT] = '󰌶 ',
       },
     },
-    virtual_text = {
-      source = true,
-      spacing = 2,
-      prefix = '●',
-    },
+    virtual_text = false,
   }
 end
 

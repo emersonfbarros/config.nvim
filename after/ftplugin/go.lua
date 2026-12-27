@@ -1,3 +1,4 @@
+---@type table<string, any>
 local opt = vim.opt_local
 
 -- Go uses tabs by convention

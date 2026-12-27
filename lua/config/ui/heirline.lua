@@ -1,9 +1,7 @@
 local conditions = require 'heirline.conditions'
 local utils = require 'heirline.utils'
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Color Setup                                 │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Color Setup
 
 -- Use Kanagawa colorscheme palette
 local function setup_colors()
@@ -43,16 +41,12 @@ end
 
 require('heirline').load_colors(setup_colors())
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                            Helper Components                             │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Helper Components
 
 local Align = { provider = '%=' }
 local Space = { provider = ' ' }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Vi Mode                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Vi Mode
 
 local ViMode = {
   init = function(self)
@@ -127,21 +121,20 @@ local ViMode = {
   },
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                          File Name Block                                 │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- File Name Block
 
 local FileIcon = {
   init = function(self)
     local filename = self.filename or vim.api.nvim_buf_get_name(0)
-    local extension = vim.fn.fnamemodify(filename, ':e')
-    self.icon, self.icon_color = require('nvim-web-devicons').get_icon_color(filename, extension, { default = true })
+    local icon, hl, _ = require('mini.icons').get('file', filename)
+    self.icon = icon
+    self.icon_hl = hl
   end,
   provider = function(self)
     return self.icon and (self.icon .. ' ')
   end,
   hl = function(self)
-    return { fg = self.icon_color }
+    return self.icon_hl
   end,
 }
 
@@ -203,9 +196,7 @@ local FileNameBlock = {
   { provider = '%<' }, -- truncation point
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                                Git                                       │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Git
 
 local Git = {
   condition = conditions.is_git_repo,
@@ -265,9 +256,7 @@ local Git = {
   Space,
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                            Diagnostics                                   │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Diagnostics
 
 local Diagnostics = {
   condition = conditions.has_diagnostics,
@@ -346,9 +335,7 @@ local Diagnostics = {
   Space,
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                       Cursor Position & ScrollBar                        │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Cursor Position & ScrollBar
 
 -- ScrollBar with dash style
 local ScrollBar = {
@@ -369,9 +356,30 @@ local Ruler = {
   hl = { fg = 'bright_fg' },
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                          Assembling Statuslines                          │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Visible under cmdheight=0 (requires showcmdloc='statusline')
+local MacroRecording = {
+  condition = function()
+    return vim.fn.reg_recording() ~= ''
+  end,
+  provider = function()
+    return '󰑋 @' .. vim.fn.reg_recording() .. ' '
+  end,
+  hl = { fg = 'red', bold = true },
+  update = {
+    'RecordingEnter',
+    'RecordingLeave',
+    callback = vim.schedule_wrap(function()
+      vim.cmd 'redrawstatus'
+    end),
+  },
+}
+
+local ShowCmd = {
+  provider = '%S ',
+  hl = { fg = 'yellow' },
+}
+
+-- Assembling Statuslines
 
 -- Default statusline for active windows
 local DefaultStatusline = {
@@ -391,6 +399,8 @@ local DefaultStatusline = {
 
   -- Far Right: Position info
   Align,
+  MacroRecording,
+  ShowCmd,
   FileIcon,
   FileType,
   Space,
@@ -414,7 +424,7 @@ local SpecialStatusline = {
   condition = function()
     return conditions.buffer_matches {
       buftype = { 'nofile', 'prompt', 'help', 'quickfix' },
-      filetype = { '^git.*', 'fugitive', 'Trouble', 'Neogit*', 'lazy' },
+      filetype = { '^git.*', 'fugitive', 'Trouble', 'Neogit*', 'nvim-pack' },
     }
   end,
 
@@ -464,9 +474,7 @@ local TerminalStatusline = {
   Align,
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                          Final StatusLine                                │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Final StatusLine
 
 local StatusLines = {
   hl = function()
@@ -485,9 +493,7 @@ local StatusLines = {
   DefaultStatusline,
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Setup                                       │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Setup
 
 require('heirline').setup {
   statusline = StatusLines,

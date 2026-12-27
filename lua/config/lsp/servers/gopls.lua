@@ -1,17 +1,10 @@
 return {
+  ---@type lspconfig.settings.gopls
   settings = {
     gopls = {
-      buildFlags = { '-tags=wireinject,integration' },
-      gofumpt = false,
+      buildFlags = { '-tags=wireinject' },
       codelenses = {
-        gc_details = false,
-        generate = true,
-        regenerate_cgo = true,
-        run_govulncheck = true,
         test = true,
-        tidy = true,
-        upgrade_dependency = true,
-        vendor = true,
       },
       hints = {
         rangeVariableTypes = true,
@@ -31,9 +24,8 @@ return {
       usePlaceholders = true,
       completeUnimported = true,
       staticcheck = true,
-      directoryFilters = { '-.git', '-.vscode', '-.idea', '-.vscode-test', '-node_modules' },
+      directoryFilters = { '-**/node_modules', '-**/.git', '-**/.vscode', '-**/.idea', '-**/.vscode-test', '-**/plz-out', '-**/.plz-cache' },
       semanticTokens = true,
-      analysisProgressReporting = true,
     },
   },
   on_attach = function(client, _)
