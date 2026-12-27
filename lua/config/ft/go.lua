@@ -33,8 +33,7 @@ function M.run_go_generate()
         vim.api.nvim_win_set_buf(0, buf)
         vim.bo[buf].filetype = 'gogenres'
 
-        local msg = exit_code == 0 and 'Command completed successfully'
-          or ('Command failed with exit code: ' .. exit_code)
+        local msg = exit_code == 0 and 'Command completed successfully' or ('Command failed with exit code: ' .. exit_code)
 
         vim.api.nvim_buf_set_lines(buf, 0, -1, false, { msg })
 
