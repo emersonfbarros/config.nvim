@@ -26,7 +26,6 @@ M.policy = {
     module = 'config.plugins.ui.mini-icons',
   },
   ['snacks.nvim'] = { policy = 'eager', trigger = 'startup (bigfile, explorer/netrw, notifier, image)', module = 'config.plugins.ui.snacks' },
-  ['jupynvim'] = { policy = 'eager', trigger = 'startup (BufReadCmd *.ipynb)', module = 'config.plugins.tools.jupynvim' },
 
   -- UI (lazy)
   ['heirline.nvim'] = { policy = 'lazy', trigger = 'UIEnter', module = 'config.plugins.ui.heirline' },
@@ -86,6 +85,11 @@ M.policy = {
   ['nvim-dap-virtual-text'] = { policy = 'lazy', trigger = 'dep of nvim-dap', module = 'config.plugins.tools.dap' },
   ['nvim-nio'] = { policy = 'lazy', trigger = 'dep of nvim-dap-ui, neotest', module = 'config.plugins.tools.dap' },
   ['FixCursorHold.nvim'] = { policy = 'lazy', trigger = 'dep of neotest', module = 'config.plugins.tools.neotest' },
+  ['jupynvim'] = {
+    policy = 'lazy',
+    trigger = 'BufReadCmd/BufNewFile (*.ipynb, jupynvim://*), cmd Jupynvim*',
+    module = 'config.plugins.tools.jupynvim',
+  },
   ['neotest'] = { policy = 'lazy', trigger = 'keys (<leader>t*)', module = 'config.plugins.tools.neotest' },
   ['neotest-golang'] = { policy = 'lazy', trigger = 'dep of neotest', module = 'config.plugins.tools.neotest' },
   ['neotest-jest'] = { policy = 'lazy', trigger = 'dep of neotest', module = 'config.plugins.tools.neotest' },
@@ -236,7 +240,6 @@ local plugin_modules = {
   'config.plugins.ui.colorscheme',
   'config.plugins.ui.mini-icons',
   'config.plugins.ui.snacks',
-  'config.plugins.tools.jupynvim',
 
   -- UI (lazy)
   'config.plugins.ui.heirline',
@@ -275,6 +278,7 @@ local plugin_modules = {
   -- Tools (lazy)
   'config.plugins.tools.dadbod',
   'config.plugins.tools.dap',
+  'config.plugins.tools.jupynvim',
   'config.plugins.tools.neotest',
   'config.plugins.tools.nvim-tmux-navigation',
 }
