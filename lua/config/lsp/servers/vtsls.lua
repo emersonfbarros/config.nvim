@@ -75,7 +75,9 @@ return {
               default = vim.fn.fnamemodify(fname, ':h') .. '/',
               completion = 'file',
             }, function(newf)
-              return newf and move(newf)
+              if newf then
+                move(newf)
+              end
             end)
           elseif f then
             move(f)
@@ -120,7 +122,7 @@ return {
     })
 
     vim.keymap.set('n', 'gS', function()
-      local params = vim.lsp.util.make_position_params()
+      local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
       lsp_exec {
         command = 'typescript.goToSourceDefinition',
         arguments = { params.textDocument.uri, params.position },

@@ -10,7 +10,7 @@ end)
 lazyload.on_event('CmdlineEnter', load, { pattern = { '/', '?' } })
 
 local function search_cmd(cmd)
-  local ok, err = pcall(vim.cmd, cmd)
+  local ok, err = pcall(vim.cmd --[[@as function]], cmd)
   if not ok then
     vim.notify(err:gsub('^Vim%(%w+%):', ''), vim.log.levels.WARN)
     return

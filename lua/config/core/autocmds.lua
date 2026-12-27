@@ -51,7 +51,8 @@ vim.api.nvim_create_autocmd('VimResized', {
 vim.api.nvim_create_autocmd('FileType', {
   group = augroup 'no_comment_continue',
   callback = function()
-    vim.opt_local.formatoptions:remove { 'c', 'o' }
+    vim.opt_local.formatoptions:remove 'c'
+    vim.opt_local.formatoptions:remove 'o'
   end,
 })
 

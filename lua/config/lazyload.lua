@@ -154,6 +154,7 @@ end
 ---@param load_fn fun()
 function M.on_cmd(cmds, load_fn)
   local list = type(cmds) == 'table' and cmds or { cmds }
+  ---@cast list string[]
   local function clear_stubs()
     for _, name in ipairs(list) do
       pcall(vim.api.nvim_del_user_command, name)

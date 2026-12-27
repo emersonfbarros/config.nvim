@@ -27,6 +27,7 @@ local load = pack.loader('nvim-lspconfig', function()
     ---@param ev { data: { client_id: integer, params: lsp.ProgressParams } }
     callback = function(ev)
       local value = ev.data.params.value
+      ---@cast value lsp.WorkDoneProgressBegin|lsp.WorkDoneProgressReport|lsp.WorkDoneProgressEnd
       local status = vim.lsp.status()
       if status == '' and value.kind ~= 'end' then
         return

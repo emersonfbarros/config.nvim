@@ -127,7 +127,7 @@ function M.register_hooks()
 
   M.on_changed('nvim-treesitter', { 'install', 'update' }, function()
     M.packadd 'nvim-treesitter'
-    pcall(vim.cmd, 'TSUpdate')
+    pcall(vim.cmd --[[@as function]], 'TSUpdate')
   end, 'Update treesitter parsers')
 
   M.on_changed('jupynvim', { 'install', 'update' }, function(data)
@@ -142,7 +142,7 @@ function M.register_hooks()
 
   M.on_changed('kanagawa.nvim', { 'update' }, function()
     M.packadd 'kanagawa.nvim'
-    pcall(vim.cmd, 'KanagawaCompile')
+    pcall(vim.cmd --[[@as function]], 'KanagawaCompile')
   end, 'Recompile kanagawa colorscheme')
 end
 
@@ -166,6 +166,7 @@ end
 ---@param names string|string[]
 function M.packadd(names)
   local list = type(names) == 'table' and names or { names }
+  ---@cast list string[]
   for _, name in ipairs(list) do
     if not loaded_packs[name] then
       loaded_packs[name] = true

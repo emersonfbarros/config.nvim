@@ -1,3 +1,4 @@
+---@type table<string, any>
 local opt = vim.opt
 local g = vim.g
 
