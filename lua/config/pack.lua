@@ -67,7 +67,6 @@ M.policy = {
   -- Editor (lazy)
   ['arrow.nvim'] = { policy = 'lazy', trigger = 'keys (<leader>;, <leader>m)', module = 'config.plugins.editor.arrow' },
   ['coerce.nvim'] = { policy = 'lazy', trigger = 'User VeryLazy', module = 'config.plugins.editor.coerce' },
-  ['coop.nvim'] = { policy = 'lazy', trigger = 'dep of coerce.nvim', module = 'config.plugins.editor.coerce' },
   ['trouble.nvim'] = { policy = 'lazy', trigger = 'cmd Trouble, keys (<leader>x*, [x, ]x)', module = 'config.plugins.editor.trouble' },
 
   -- Git (lazy)

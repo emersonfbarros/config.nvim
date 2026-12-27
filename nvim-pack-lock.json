@@ -18,17 +18,13 @@
       "src": "https://github.com/esmuellert/codediff.nvim"
     },
     "coerce.nvim": {
-      "rev": "b9c88382317d53b0203ce4eda03d0645f8d2e612",
+      "rev": "44ee7444fc53951a47e30f94df5bf0a326225477",
       "src": "https://github.com/gregorias/coerce.nvim",
-      "version": "'v5.0.0'"
+      "version": "'v6.0.1'"
     },
     "conform.nvim": {
       "rev": "d016443b1275c990cb7b278777e1129ee403191f",
       "src": "https://github.com/stevearc/conform.nvim"
-    },
-    "coop.nvim": {
-      "rev": "8a7fcb4b76886fa82b8d36a017bd332b94da6b32",
-      "src": "https://github.com/gregorias/coop.nvim"
     },
     "friendly-snippets": {
       "rev": "7a1c9f7897a4eb078b157a04c7af81e5869215b1",

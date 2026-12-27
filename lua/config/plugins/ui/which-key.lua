@@ -17,7 +17,6 @@ local load = pack.loader('which-key.nvim', function()
       -- Leader groups
       { '<leader>b', group = 'Buffer', icon = '' },
       { '<leader>c', group = 'Code', icon = '' },
-      { '<leader>cc', group = 'Coerce' },
       { '<leader>d', group = 'Debug', icon = '' },
       { '<leader>f', group = 'File/Find', icon = '' },
       { '<leader>g', group = 'Git', icon = '󰊢' },
