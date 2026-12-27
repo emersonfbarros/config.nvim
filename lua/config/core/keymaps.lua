@@ -1,6 +1,4 @@
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Leader Key                                  │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Leader Key
 
 vim.g.mapleader = ' '
 vim.g.maplocalleader = '\\'
@@ -8,9 +6,7 @@ vim.g.maplocalleader = '\\'
 -- Prevent space from moving cursor
 vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Navigation                                  │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Navigation
 
 local map = vim.keymap.set
 
@@ -24,17 +20,13 @@ map('n', '<C-u>', '<C-u>zz', { desc = 'Scroll up and center' })
 map('n', 'n', 'nzzzv', { desc = 'Next search result (centered)' })
 map('n', 'N', 'Nzzzv', { desc = 'Previous search result (centered)' })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Buffers                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Buffers
 
 map('n', 'H', '<cmd>bprev<CR>', { desc = 'Previous buffer', silent = true })
 map('n', 'L', '<cmd>bnext<CR>', { desc = 'Next buffer', silent = true })
 map('n', '<leader>bb', '<cmd>e #<CR>', { desc = 'Switch to alternate buffer' })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Editing                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Editing
 
 -- Clear search highlight
 map('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlight' })
@@ -63,9 +55,7 @@ map('n', '[<Space>', 'O<Esc>j', { desc = 'Add blank line above' })
 map('n', '[p', '<Cmd>exe "iput! " . v:register<CR>', { desc = 'Paste linewise above' })
 map('n', ']p', '<Cmd>exe "iput "  . v:register<CR>', { desc = 'Paste linewise below' })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Windows                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Windows
 
 -- Resize windows
 map('n', '<C-Up>', '<cmd>resize +2<CR>', { desc = 'Increase window height' })
@@ -79,9 +69,7 @@ map('n', '<leader>ws', '<cmd>split<CR>', { desc = 'Split window horizontally' })
 map('n', '<leader>wc', '<cmd>close<CR>', { desc = 'Close window' })
 map('n', '<leader>wo', '<cmd>only<CR>', { desc = 'Close other windows' })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Terminal                                    │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Terminal
 
 map('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 map('t', '<C-h>', '<cmd>wincmd h<CR>', { desc = 'Go to left window' })
@@ -89,9 +77,7 @@ map('t', '<C-j>', '<cmd>wincmd j<CR>', { desc = 'Go to lower window' })
 map('t', '<C-k>', '<cmd>wincmd k<CR>', { desc = 'Go to upper window' })
 map('t', '<C-l>', '<cmd>wincmd l<CR>', { desc = 'Go to right window' })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Copy File Info                              │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Copy File Info
 
 -- Copy file name (with extension)
 map('n', '<leader>fn', function()
@@ -105,17 +91,13 @@ map('n', '<leader>fp', function()
   vim.fn.setreg('+', path)
 end, { desc = 'Copy relative path' })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Quickfix                                    │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Quickfix
 
 map('n', '[q', '<cmd>cprev<CR>zz', { desc = 'Previous quickfix item' })
 map('n', ']q', '<cmd>cnext<CR>zz', { desc = 'Next quickfix item' })
 map('n', '[Q', '<cmd>cfirst<CR>zz', { desc = 'First quickfix item' })
 map('n', ']Q', '<cmd>clast<CR>zz', { desc = 'Last quickfix item' })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              UndoTree (Native)                           │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- UndoTree (Native)
 
 map('n', '<leader>uu', '<cmd>packadd nvim.undotree | Undotree<CR>', { desc = 'Toggle UndoTree (Native)' })

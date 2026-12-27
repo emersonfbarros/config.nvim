@@ -1,9 +1,7 @@
 local utils = require 'config.utils'
 local augroup = utils.augroup
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Filetype Detection                          │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Filetype Detection
 
 -- Ensure filetype detection runs when opening files via :e or file explorers
 vim.api.nvim_create_autocmd('BufWinEnter', {
@@ -26,9 +24,7 @@ vim.api.nvim_create_autocmd('BufWinEnter', {
   end,
 })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Highlight on Yank                           │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Highlight on Yank
 
 vim.api.nvim_create_autocmd('TextYankPost', {
   group = augroup 'highlight_yank',
@@ -37,9 +33,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Window Management                           │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Window Management
 
 -- Resize splits when window is resized
 vim.api.nvim_create_autocmd('VimResized', {
@@ -51,9 +45,7 @@ vim.api.nvim_create_autocmd('VimResized', {
   end,
 })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              FileType Settings                           │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- FileType Settings
 
 -- Prevent comment leader auto-insertion on o/O or auto-wrap across all filetypes
 vim.api.nvim_create_autocmd('FileType', {
@@ -121,9 +113,7 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Terminal                                    │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Terminal
 
 vim.api.nvim_create_autocmd('TermOpen', {
   group = augroup 'custom_term_open',
@@ -136,9 +126,7 @@ vim.api.nvim_create_autocmd('TermOpen', {
   end,
 })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Auto Create Directories                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Auto Create Directories
 
 -- Auto create directories when saving a file
 vim.api.nvim_create_autocmd('BufWritePre', {
@@ -152,9 +140,7 @@ vim.api.nvim_create_autocmd('BufWritePre', {
   end,
 })
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Quickfix Improvements                       │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Quickfix Improvements
 
 -- Auto open quickfix window when populated
 vim.api.nvim_create_autocmd('QuickFixCmdPost', {

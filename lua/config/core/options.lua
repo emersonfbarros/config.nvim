@@ -3,9 +3,7 @@ local g = vim.g
 
 require('vim._core.ui2').enable {}
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              General                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- General
 
 g.editorconfig = true
 opt.mouse = 'a' -- Enable mouse in all modes
@@ -21,9 +19,7 @@ vim.schedule(function()
   opt.clipboard = 'unnamedplus'
 end)
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              UI Settings                                 │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- UI Settings
 
 opt.termguicolors = true -- True color support
 opt.number = true -- Show line numbers
@@ -54,9 +50,7 @@ opt.scrolloff = 8 -- Lines of context above/below cursor
 opt.sidescrolloff = 8 -- Columns of context left/right of cursor
 opt.smoothscroll = true -- Smooth scrolling for Ctrl-d/u
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Editing                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Editing
 
 -- Indentation
 opt.expandtab = true -- Use spaces instead of tabs
@@ -83,17 +77,13 @@ opt.undolevels = 10000 -- More undo levels
 opt.swapfile = false -- Disable swap files
 opt.backup = false -- Disable backup files
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Windows                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Windows
 
 opt.splitright = true -- Split vertical window to the right
 opt.splitbelow = true -- Split horizontal window to the bottom
 opt.splitkeep = 'screen' -- Keep text on same screen line when splitting
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Performance                                 │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Performance
 
 opt.updatetime = 200 -- Faster CursorHold and swap file writes
 opt.timeout = true
@@ -103,9 +93,7 @@ opt.timeoutlen = 300 -- Time to wait for a mapped sequence
 opt.lazyredraw = false -- Keep disabled for floating UI plugins
 opt.redrawtime = 1500 -- Time for syntax highlighting
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Folding                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Folding
 
 opt.foldcolumn = '0'
 opt.foldenable = true
@@ -113,9 +101,7 @@ opt.foldlevel = 99
 opt.foldlevelstart = 99
 opt.foldtext = '' -- Preserve syntax-highlighted first line for folds
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Grep/Search                                 │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Grep/Search
 
 -- Use ripgrep if available
 if vim.fn.executable 'rg' == 1 then
@@ -123,9 +109,7 @@ if vim.fn.executable 'rg' == 1 then
   opt.grepformat = '%f:%l:%c:%m'
 end
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              File Types                                  │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- File Types
 
 vim.filetype.add {
   filename = {

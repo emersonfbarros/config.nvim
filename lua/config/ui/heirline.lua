@@ -1,9 +1,7 @@
 local conditions = require 'heirline.conditions'
 local utils = require 'heirline.utils'
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Color Setup                                 │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Color Setup
 
 -- Use Kanagawa colorscheme palette
 local function setup_colors()
@@ -43,16 +41,12 @@ end
 
 require('heirline').load_colors(setup_colors())
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                            Helper Components                             │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Helper Components
 
 local Align = { provider = '%=' }
 local Space = { provider = ' ' }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Vi Mode                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Vi Mode
 
 local ViMode = {
   init = function(self)
@@ -127,9 +121,7 @@ local ViMode = {
   },
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                          File Name Block                                 │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- File Name Block
 
 local FileIcon = {
   init = function(self)
@@ -204,9 +196,7 @@ local FileNameBlock = {
   { provider = '%<' }, -- truncation point
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                                Git                                       │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Git
 
 local Git = {
   condition = conditions.is_git_repo,
@@ -266,9 +256,7 @@ local Git = {
   Space,
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                            Diagnostics                                   │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Diagnostics
 
 local Diagnostics = {
   condition = conditions.has_diagnostics,
@@ -347,9 +335,7 @@ local Diagnostics = {
   Space,
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                       Cursor Position & ScrollBar                        │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Cursor Position & ScrollBar
 
 -- ScrollBar with dash style
 local ScrollBar = {
@@ -393,9 +379,7 @@ local ShowCmd = {
   hl = { fg = 'yellow' },
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                          Assembling Statuslines                          │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Assembling Statuslines
 
 -- Default statusline for active windows
 local DefaultStatusline = {
@@ -490,9 +474,7 @@ local TerminalStatusline = {
   Align,
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                          Final StatusLine                                │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Final StatusLine
 
 local StatusLines = {
   hl = function()
@@ -511,9 +493,7 @@ local StatusLines = {
   DefaultStatusline,
 }
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Setup                                       │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Setup
 
 require('heirline').setup {
   statusline = StatusLines,

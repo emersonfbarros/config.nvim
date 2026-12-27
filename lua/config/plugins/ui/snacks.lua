@@ -142,9 +142,7 @@ lazyload.on_very_lazy(function()
   Snacks.toggle.option('background', { off = 'light', on = 'dark', name = 'Dark Background' }):map '<leader>ub'
 end)
 
--- ╭──────────────────────────────────────────────────────────────────────────╮
--- │                              Keymaps                                     │
--- ╰──────────────────────────────────────────────────────────────────────────╯
+-- Keymaps
 
 local map = vim.keymap.set
 
